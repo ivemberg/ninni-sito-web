@@ -66,37 +66,31 @@
   const pan = document.getElementById("panettoni-form"), panAvviso = document.getElementById("panettoni-avviso");
   const panTesto = panAvviso.textContent, panTotale = document.getElementById("panettoni-totale");
   const euro = n => n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  // Una voce senza prezzo (es. panettone salato, "su prenotazione") va prenotata almeno 2 giorni prima
-  const voci = [...document.querySelectorAll(".gruppo.feste .voce")].map(li => {
-    const pill = li.querySelector(".pill").textContent, prezzo = parseFloat(pill.replace(",", "."));
-    return { nome: li.querySelector(".nome").textContent, prezzo, suRichiesta: isNaN(prezzo), pill };
-  });
+  const voci = [...document.querySelectorAll(".gruppo.feste .voce")].map(li => ({
+    nome: li.querySelector(".nome").textContent,
+    prezzo: parseFloat(li.querySelector(".pill").textContent.replace(",", ".")),
+  }));
   document.getElementById("panettoni-qta").innerHTML = voci.map((v, i) =>
-    `<label><span>${v.nome} <small>${v.suRichiesta ? v.pill : euro(v.prezzo)}</small></span><input name="q${i}" type="number" min="0" max="20" inputmode="numeric" placeholder="0" aria-label="Quanti: ${v.nome}"></label>`).join("");
+    `<label><span>${v.nome} <small>${euro(v.prezzo)}</small></span><input name="q${i}" type="number" min="0" max="20" inputmode="numeric" placeholder="0" aria-label="Quanti: ${v.nome}"></label>`).join("");
   const quanti = () => voci.map((v, i) => ({ ...v, n: Math.max(0, Math.floor(+pan.elements["q" + i].value || 0)) })).filter(v => v.n);
-  const totale = scelti => euro(scelti.reduce((s, v) => s + (v.suRichiesta ? 0 : v.n * v.prezzo), 0)) +
-    (scelti.some(v => v.suRichiesta) ? " + " + scelti.filter(v => v.suRichiesta).map(v => v.nome.toLowerCase()).join(", ") + " (prezzo da concordare)" : "");
-  const dalGiorno = giorni => { const g = giornoRoma(new Date(Date.now() + giorni * 864e5)); return g > "2026-12-01" ? g : "2026-12-01"; };   // in vendita dal 1° dicembre
-  const minData = () => dalGiorno(quanti().some(v => v.suRichiesta) ? 2 : 1);
-  pan.elements.data.min = minData();
+  const domani = giornoRoma(new Date(Date.now() + 864e5));
+  pan.elements.data.min = domani > "2026-12-01" ? domani : "2026-12-01";   // in vendita dal 1° dicembre
   const panErrore = msg => { panAvviso.textContent = msg; panAvviso.classList.add("errore"); };
   pan.addEventListener("input", () => {
     panAvviso.textContent = panTesto; panAvviso.classList.remove("errore");
-    panTotale.textContent = "Totale: " + totale(quanti());
-    pan.elements.data.min = minData();
+    panTotale.textContent = "Totale: " + euro(quanti().reduce((s, v) => s + v.n * v.prezzo, 0));
   });
   pan.addEventListener("submit", e => {
     e.preventDefault();
     const f = pan.elements, scelti = quanti(), giorno = new Date(f.data.value + "T12:00");
     if (!scelti.length) return panErrore("Scegli almeno un panettone o una veneziana.");
     if (!f.nome.value.trim() || !f.data.value) return panErrore("Inserisci nome e data di ritiro.");
-    if (f.data.value < "2026-12-01") return panErrore("Panettoni e veneziane sono in vendita dal 1° dicembre.");
-    if (f.data.value < minData()) return panErrore(scelti.some(v => v.suRichiesta) ? "Il panettone salato si prenota almeno 2 giorni prima." : "Scegli una data da domani in poi.");
+    if (f.data.value < f.data.min) return panErrore(f.data.min === "2026-12-01" ? "Panettoni e veneziane sono in vendita dal 1° dicembre." : "Scegli una data da domani in poi.");
     if (!ORARI[giorno.getDay()].length) return panErrore("Il " + GIORNI[giorno.getDay()] + " siamo chiusi: scegli un altro giorno.");
     const righe = [
       "Ciao Ninnì! Vorrei prenotare:",
       ...scelti.map(v => v.n + " × " + v.nome),
-      "Totale: " + totale(scelti),
+      "Totale: " + euro(scelti.reduce((s, v) => s + v.n * v.prezzo, 0)),
       "Nome: " + f.nome.value.trim(),
       "Ritiro: " + giorno.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" }),
     ];

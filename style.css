@@ -171,7 +171,7 @@ footer a, .modo a, .indirizzo a { text-underline-offset: 3px; }
   display: inline-block; line-height: 1.5; margin-top: 20px;
   background: var(--rosa); color: var(--ink); border-radius: 22px; padding: 10px 18px; font-weight: 600; font-size: 15px;
 }
-.salato-nota b { font-family: var(--f-display); font-size: 18px; font-weight: 700; }
+.salato-nota b { font-family: var(--f-display); font-size: 18px; font-weight: 700; white-space: nowrap; }
 .feste .ordina { margin-top: 16px; }
 .feste .ordina input { background: var(--bianco); }
 .qta-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px clamp(32px, 5vw, 72px); }
