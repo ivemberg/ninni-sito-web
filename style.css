@@ -249,6 +249,24 @@ footer a, .modo a, .indirizzo a { text-underline-offset: 3px; }
 .mappa { position: relative; border-radius: 22px; overflow: hidden; background: var(--blu); aspect-ratio: 1 / 1; max-width: 100%; display: grid; align-content: end; padding: 28px; }
 .mappa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mappa .btn { position: relative; justify-self: start; }
+/* Orari delle feste (stagionale): righe come il cartello in negozio, azzurre se aperto, rosa se chiuso */
+.feste-orari { grid-column: 1 / -1; }
+.feste-orari h3 { font-size: 32px; font-weight: 700; color: var(--blu); font-variation-settings: "SOFT" 100, "WONK" 0; margin-bottom: 18px; }
+.feste-orari h3 .label { color: var(--ink-2); font-size: 16px; font-weight: 400; margin-left: 6px; white-space: nowrap; }
+.feste-orari dl { margin: 0; display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 12px clamp(16px, 3vw, 32px); }
+.feste-orari dl div {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 16px;
+  background: var(--blu); color: var(--bianco); font-variant-numeric: tabular-nums;
+}
+.feste-orari dl .chiuso { background: var(--rosa); color: var(--ink); }
+.feste-orari dt { font-weight: 600; }
+.feste-orari dd { margin: 0; text-align: right; font-weight: 600; line-height: 1.25; }
+.feste-orari dd small { display: block; font-size: 12.5px; font-weight: 400; }
+.feste-orari .chiuso dd { font-family: var(--f-display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.feste-orari .oggi { outline: 3px solid var(--ink); outline-offset: 2px; }
+.feste-orari .oggi dt::after { content: " · oggi"; font-weight: 400; }
+.auguri { margin-top: 16px; background: var(--rosa); border-radius: 16px; padding: 14px 20px; text-align: center; font-size: 15px; }
+.auguri b { display: block; font-family: var(--f-display); font-size: 20px; color: var(--blu); }
 
 /* ---------- Footer ---------- */
 footer { background: var(--blu); color: var(--bianco); padding-block: 64px 36px; }
@@ -294,6 +312,7 @@ footer .legal { margin-top: 52px; padding-top: 20px; border-top: 1px solid rgba(
   .top .logo img { height: 50px; }
   .hero { padding-block: 48px 56px; }
   .hero .wrap, .storia .wrap, .torte .wrap, .dove .wrap { grid-template-columns: 1fr; }
+  .feste-orari dl { grid-template-rows: none; grid-auto-flow: row; }
   .hero-vis { justify-self: center; max-width: 340px; }
   .storia .arco { max-width: 320px; }
   .listino, .gruppo.feste ul, .qta-lista { grid-template-columns: 1fr; }

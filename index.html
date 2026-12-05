@@ -89,6 +89,50 @@
       "closes": "13:00"
     }
   ],
+  "specialOpeningHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-08",
+      "validThrough": "2026-12-08",
+      "opens": "08:00",
+      "closes": "13:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-24",
+      "validThrough": "2026-12-24",
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-25",
+      "validThrough": "2026-12-28",
+      "opens": "00:00",
+      "closes": "00:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2026-12-31",
+      "validThrough": "2026-12-31",
+      "opens": "09:00",
+      "closes": "17:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2027-01-01",
+      "validThrough": "2027-01-04",
+      "opens": "00:00",
+      "closes": "00:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "validFrom": "2027-01-06",
+      "validThrough": "2027-01-06",
+      "opens": "08:00",
+      "closes": "13:00"
+    }
+  ],
   "sameAs": [
     "https://www.instagram.com/ninnipasticceria/"
   ]
@@ -323,6 +367,19 @@
           <circle cx="215" cy="156" r="12" fill="#FFFDF8" stroke="#2E4B60" stroke-width="3"/>
         </svg>
         <a class="btn chiaro" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Cusago+1%2C+20153+Milano" target="_blank" rel="noopener">Apri in Google Maps</a>
+      </div>
+      <!-- Orari delle feste: script.js li legge da qui (data-g = giorni, "9:00–17:00" oppure "Chiuso") -->
+      <div class="feste-orari" id="feste">
+        <h3>Orari delle feste <span class="label">dicembre · gennaio</span></h3>
+        <dl>
+          <div data-g="2026-12-08"><dt>Martedì 8 dicembre</dt><dd>8:00–13:00</dd></div>
+          <div data-g="2026-12-24"><dt>Giovedì 24 dicembre</dt><dd>9:00–17:00 <small>orario continuato</small></dd></div>
+          <div class="chiuso" data-g="2026-12-25,2026-12-26,2026-12-27,2026-12-28"><dt>25 · 26 · 27 · 28 dicembre</dt><dd>Chiuso</dd></div>
+          <div data-g="2026-12-31"><dt>Giovedì 31 dicembre</dt><dd>9:00–17:00 <small>orario continuato</small></dd></div>
+          <div class="chiuso" data-g="2027-01-01,2027-01-02,2027-01-03,2027-01-04"><dt>1 · 2 · 3 · 4 gennaio</dt><dd>Chiuso</dd></div>
+          <div data-g="2027-01-06"><dt>Mercoledì 6 gennaio</dt><dd>8:00–13:00</dd></div>
+        </dl>
+        <p class="auguri"><b>Ninnì augura a tutti buone feste!</b> Prenotate per tempo torte e panettoni.</p>
       </div>
     </div>
   </section>

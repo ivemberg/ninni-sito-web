@@ -2,12 +2,21 @@
   const ORARI = { 0: [[8, 13]], 1: [], 2: [[8, 12.5], [15.5, 19.5]], 3: [[8, 12.5], [15.5, 19.5]], 4: [[8, 12.5], [15.5, 19.5]], 5: [[8, 12.5], [15.5, 19.5]], 6: [[8.5, 12.5], [15.5, 19]] };
   const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
   const fmtOra = h => Math.floor(h) + ":" + (h % 1 ? "30" : "00");
+  const giornoRoma = d => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(d);
+  // Orari delle feste letti dalla sezione Dove siamo (#feste): data-g = giorni, dd = "9:00–17:00" oppure "Chiuso"
+  const SPECIALI = {};
+  document.querySelectorAll("#feste [data-g]").forEach(r => {
+    const fasce = [...r.querySelector("dd").textContent.matchAll(/(\d+):(\d+)–(\d+):(\d+)/g)].map(m => [+m[1] + m[2] / 60, +m[3] + m[4] / 60]);
+    r.dataset.g.split(",").forEach(g => SPECIALI[g] = fasce);
+  });
+  const orariDel = g => SPECIALI[g] ?? ORARI[new Date(g + "T12:00").getDay()];   // g = "2026-12-24"
+  const chiusoIl = g => "Il " + (g in SPECIALI ? new Date(g + "T12:00").toLocaleDateString("it-IT", { day: "numeric", month: "long" }) : GIORNI[new Date(g + "T12:00").getDay()]) + " siamo chiusi: scegli un altro giorno.";
   function oraRoma() {
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hour12: false, weekday: "short" }).formatToParts(new Date()).map(x => [x.type, x.value]));
     return { wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), h: (+p.hour % 24) + (+p.minute) / 60 };
   }
   function stato() {
-    const t = oraRoma(), oggi = ORARI[t.wd];
+    const t = oraRoma(), g = giornoRoma(new Date()), oggi = orariDel(g);
     const aperto = oggi.find(([a, b]) => t.h >= a && t.h < b);
     const el = document.getElementById("stato-hero"), tx = document.getElementById("stato-testo");
     if (aperto) { el.classList.remove("chiuso"); tx.textContent = "Aperto ora · fino alle " + fmtOra(aperto[1]); }
@@ -16,12 +25,12 @@
       const dopo = oggi.find(([a]) => t.h < a);
       if (dopo) tx.textContent = "Chiuso ora · riapriamo alle " + fmtOra(dopo[0]);
       else {
-        let k = 1; while (!ORARI[(t.wd + k) % 7].length) k++;
-        const g = (t.wd + k) % 7;
-        tx.textContent = "Chiuso ora · riapriamo " + (k === 1 ? "domani" : GIORNI[g]) + " alle " + fmtOra(ORARI[g][0][0]);
+        let k = 1, dopo; while (!orariDel(dopo = giornoRoma(new Date(Date.now() + k * 864e5))).length) k++;
+        tx.textContent = "Chiuso ora · riapriamo " + (k === 1 ? "domani" : GIORNI[new Date(dopo + "T12:00").getDay()]) + " alle " + fmtOra(orariDel(dopo)[0][0]);
       }
     }
-    document.querySelectorAll("#orari > div").forEach(r => r.classList.toggle("oggi", r.dataset.d.split(",").includes(String(t.wd))));
+    document.querySelectorAll("#orari > div").forEach(r => r.classList.toggle("oggi", !(g in SPECIALI) && r.dataset.d.split(",").includes(String(t.wd))));
+    document.querySelectorAll("#feste [data-g]").forEach(r => r.classList.toggle("oggi", r.dataset.g.split(",").includes(g)));
   }
   stato(); setInterval(stato, 60000);
 
@@ -39,7 +48,6 @@
   // ------- Ordine torta su WhatsApp (il messaggio lo invia il cliente) -------
   const ordina = document.getElementById("ordina-form"), avviso = document.getElementById("ordina-avviso");
   const dataRitiro = ordina.elements.data, testoAvviso = avviso.textContent;
-  const giornoRoma = d => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(d);
   dataRitiro.min = giornoRoma(new Date(Date.now() + 2 * 864e5));   // almeno 2 giorni prima
   const errore = msg => { avviso.textContent = msg; avviso.classList.add("errore"); };
   const ripristina = () => { avviso.textContent = testoAvviso; avviso.classList.remove("errore"); };
@@ -49,7 +57,7 @@
     const f = ordina.elements, giorno = new Date(f.data.value + "T12:00");
     if (!f.nome.value.trim() || !f.data.value || !f.persone.value) return errore("Inserisci nome, data di ritiro e numero di persone.");
     if (f.data.value < dataRitiro.min) return errore("Le torte si ordinano almeno 2 giorni prima.");
-    if (!ORARI[giorno.getDay()].length) return errore("Il " + GIORNI[giorno.getDay()] + " siamo chiusi: scegli un altro giorno.");
+    if (!orariDel(f.data.value).length) return errore(chiusoIl(f.data.value));
     const righe = [
       "Ciao Ninnì! Vorrei ordinare una torta.",
       "Nome: " + f.nome.value.trim(),
@@ -86,7 +94,7 @@
     if (!scelti.length) return panErrore("Scegli almeno un panettone o una veneziana.");
     if (!f.nome.value.trim() || !f.data.value) return panErrore("Inserisci nome e data di ritiro.");
     if (f.data.value < f.data.min) return panErrore(f.data.min === "2026-12-01" ? "Panettoni e veneziane sono in vendita dal 1° dicembre." : "Scegli una data da domani in poi.");
-    if (!ORARI[giorno.getDay()].length) return panErrore("Il " + GIORNI[giorno.getDay()] + " siamo chiusi: scegli un altro giorno.");
+    if (!orariDel(f.data.value).length) return panErrore(chiusoIl(f.data.value));
     const righe = [
       "Ciao Ninnì! Vorrei prenotare:",
       ...scelti.map(v => v.n + " × " + v.nome),
