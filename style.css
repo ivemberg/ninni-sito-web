@@ -113,7 +113,7 @@ p { margin: 0; }
 
 /* ---------- Nastro ---------- */
 .nastro { background: var(--blu); color: var(--crema); overflow: hidden; padding-block: 13px; }
-.nastro-track { display: flex; width: max-content; animation: scorri 76s linear infinite; }
+.nastro-track { display: flex; width: max-content; animation: scorri 88s linear infinite; }
 .nastro-track span { font-family: var(--f-label); font-size: 16px; letter-spacing: .12em; white-space: nowrap; padding-inline: 22px; }
 .nastro-track span::after { content: "✿"; color: var(--rosa); margin-left: 44px; }
 @keyframes scorri { to { transform: translateX(-50%); } }
@@ -260,7 +260,7 @@ footer a, .modo a, .indirizzo a { text-underline-offset: 3px; }
 }
 .feste-orari dl .chiuso { background: var(--rosa); color: var(--ink); }
 .feste-orari dt { font-weight: 600; }
-.feste-orari dd { margin: 0; text-align: right; font-weight: 600; line-height: 1.25; }
+.feste-orari dd { margin: 0; text-align: right; font-weight: 600; line-height: 1.25; white-space: nowrap; }
 .feste-orari dd small { display: block; font-size: 12.5px; font-weight: 400; }
 .feste-orari .chiuso dd { font-family: var(--f-display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .feste-orari .oggi { outline: 3px solid var(--ink); outline-offset: 2px; }
